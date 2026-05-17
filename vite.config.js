@@ -2,6 +2,8 @@ import { defineConfig, loadEnv } from "vite";
 import laravel from "laravel-vite-plugin";
 import vue from "@vitejs/plugin-vue";
 
+import { cloudflare } from "@cloudflare/vite-plugin";
+
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '')
 
@@ -18,24 +20,21 @@ export default defineConfig(({ mode }) => {
                 host: env.VITE_HOST || '0.0.0.0'
             },
         },
-        plugins: [
-            laravel({
-                input: ["resources/css/app.css", "resources/js/app.js"],
-                refresh: true,
-            }),
-            vue({
-                template: {
-                    transformAssetUrls: {
-                        base: null,
-                        includeAbsolute: false,
-                    },
+        plugins: [laravel({
+            input: ["resources/css/app.css", "resources/js/app.js"],
+            refresh: true,
+        }), vue({
+            template: {
+                transformAssetUrls: {
+                    base: null,
+                    includeAbsolute: false,
                 },
-            }),
-        ],
+            },
+        }), cloudflare()],
         resolve: {
             alias: {
                 vue: "vue/dist/vue.esm-bundler.js",
             },
         },
-    }
+    };
 });
